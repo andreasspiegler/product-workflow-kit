@@ -164,7 +164,7 @@ V4.1 replaces "ask before every external step" with recorded decision rights and
 1. Add the "Decision rights" section from `templates/product/PRODUCT.md` to `PRODUCT.md`, keep or adjust its defaults, and move product-specific gates (for example legal texts or pricing data) into its second list.
 2. Merge the changed lines of `templates/product/AGENTS.md` into the product's `AGENTS.md`: the working rule on decision rights, the "Human gates" section, and the last sentence of "Operating mode".
 3. Update the local skill copies (`factory-run`, `feature`, `kickoff`).
-4. In factory mode, replace the three workflows with the new templates, re-applying any local changes, and check that `.factory/setup.sh` installs everything the tests need on a fresh runner, such as browsers.
+4. In factory mode, replace the three workflows and `.factory/README.md` with the new templates, re-applying any local changes, and check that `.factory/setup.sh` installs everything the tests need on a fresh runner, such as browsers.
 5. Record the new version and the date in `PRODUCT.md`.
 
 ### Upgrading to v4

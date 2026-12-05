@@ -40,16 +40,24 @@ Do not create parallel status files, phase handoffs, or decision logs for the sa
 - Respect the agent isolation recorded in `PRODUCT.md`. Never weaken or bypass sandbox settings, deny rules, `.claude/settings.json`, or `.devcontainer/` without explicit approval; ask for a narrow exception instead.
 - Keep changes surgical: every changed line should trace to the current work item. Report unrelated cleanup instead of bundling it.
 - Define how the result will be verified before implementation. For shipped changes, also state the outcome signal and measurement window when relevant.
-- Do not deploy, publish, change production data, or make other external side effects without explicit approval.
+- Act within the decision rights in `PRODUCT.md` without asking: decide, do it, and report what you decided in the pull request or work item. Find facts yourself instead of asking for them. Outside those rights, do not deploy, publish, change production data, or make other external side effects without explicit approval.
 - Workflow files are internal and never ship with the product: `AGENTS.md`, `CLAUDE.md`, `PRODUCT.md`, `DESIGN.md`, `docs/`, and runtime directories such as `.claude/`, `.agents/`, and `.opencode/`. When setting up or changing a deployment, exclude them from the deployed artifact. If the web root is the repository root, also block them at the web server. Check the exclude syntax of the deploy tool rather than assuming glob semantics.
 
 ## Human gates
 
-Ask for a decision before committing to a new product direction, a consequential visual direction, an irreversible technical choice, a production release, or a material scope expansion. Summarize options, evidence, risks, and the recommended next step.
+Ask for a decision before committing to a new product direction, a consequential visual direction, an irreversible technical choice, a production release, a material scope expansion, or anything else `PRODUCT.md` lists under "Decision rights" as always a person. Summarize options, evidence, risks, and the recommended next step.
+
+Keep interruptions few and worth answering:
+
+- Ask only for decisions a person owns. When a choice is within the decision rights, make it and record it as an assumption.
+- Ask in one round: every open decision at once, each with options and a recommendation, worded so that "yes" accepts all recommendations.
+- Approve rules, not instances. Once a person approved a template, text pattern, or data rule, applying it to further cases needs no new approval as long as only approved values go in.
+- Put approvals where the work is. Build a draft of reserved content (for example a legal text) directly in the pull request and ask for approval there, so one review covers the content and the merge.
+- Approved sources win over conflicting examples. When an issue's example contradicts approved data, `DESIGN.md`, or a decision in `docs/decisions/`, follow the approved source and name the discrepancy; ask only when the work is meant to change that source.
 
 ## Operating mode
 
-`PRODUCT.md` records who resolves these gates in day-to-day work. In `human-led` mode, every gate waits for a person. In `factory` mode, the factory workflow (`.github/workflows/factory.yml` with the `factory-run` skill) resolves them for issues labelled `factory:ready` at or below the recorded autonomy ceiling: it may merge and, with `deploy: staging-auto`, deploy to staging. It never sets product direction, raises its own ceiling, changes protected paths, adds dependencies, or deploys to production; those, and everything above the ceiling, come back to a person labelled `factory:needs-human`. Interactive sessions follow the human-led rules in both modes.
+`PRODUCT.md` records who resolves these gates in day-to-day work. In `human-led` mode, every gate waits for a person. In `factory` mode, the factory workflow (`.github/workflows/factory.yml` with the `factory-run` skill) resolves them for issues labelled `factory:ready` at or below the recorded autonomy ceiling: it may merge and, with `deploy: staging-auto`, deploy to staging. It never sets product direction, raises its own ceiling, changes protected paths, adds dependencies, or deploys to production; those, and everything above the ceiling, come back to a person labelled `factory:needs-human`. Interactive sessions in both modes follow the decision rights in `PRODUCT.md`.
 
 ## Completion
 

@@ -28,6 +28,11 @@ permissions:
 
 env:
   BASE: ${{ github.event.repository.default_branch }}
+  # Claude Code moves a Bash command that runs longer than its default limit (2 minutes) to the
+  # background, and a headless stage then ends without the result. A full .factory/check.sh often
+  # takes longer, so every agent step gets generous limits below the job timeouts.
+  BASH_DEFAULT_TIMEOUT_MS: ${{ vars.FACTORY_BASH_TIMEOUT_MS || '900000' }}
+  BASH_MAX_TIMEOUT_MS: '1800000'
 
 jobs:
   # A person merged a factory pull request. Hand off to workflow_dispatch so the agent

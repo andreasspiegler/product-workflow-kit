@@ -147,6 +147,8 @@ fi
 # Without --mode the operating mode is left to kickoff and nothing factory-related is installed.
 assert_not_contains "$TARGET/PRODUCT.md" '{{OPERATING_MODE}}'
 assert_contains "$TARGET/PRODUCT.md" '## Operating mode'
+assert_contains "$TARGET/PRODUCT.md" '## Decision rights'
+assert_contains "$TARGET/AGENTS.md" 'decision rights in `PRODUCT.md`'
 [[ ! -e "$TARGET/.github" && ! -e "$TARGET/.factory" ]] || fail 'install without --mode must not install factory files'
 
 if "$KIT_ROOT/scripts/install.sh" --target "$TEMP_ROOT/codex-only" --runtime codex --stack node \
@@ -171,9 +173,13 @@ bash -n "$FACTORY_TARGET/.factory/context.sh" || fail 'context.sh has a syntax e
 bash -n "$FACTORY_TARGET/.factory/next.sh" || fail 'next.sh has a syntax error'
 assert_contains "$FACTORY_TARGET/.factory/setup.sh" 'npm ci'
 assert_contains "$FACTORY_TARGET/.factory/check.sh" 'npm test'
+assert_not_contains "$FACTORY_TARGET/.factory/setup.sh" 'playwright'
 bash -n "$FACTORY_TARGET/.factory/setup.sh" || fail 'setup.sh has a syntax error'
 bash -n "$FACTORY_TARGET/.factory/check.sh" || fail 'check.sh has a syntax error'
 assert_contains "$FACTORY_TARGET/.github/workflows/factory.yml" 'anthropics/claude-code-action@'
+for workflow in factory.yml factory-round.yml factory-retro.yml; do
+  assert_contains "$FACTORY_TARGET/.github/workflows/$workflow" 'BASH_DEFAULT_TIMEOUT_MS'
+done
 assert_relative_links_resolve "$FACTORY_TARGET"
 
 # The workflow parses these PRODUCT.md values with the same sed expressions.
@@ -207,6 +213,15 @@ fi
 if "$KIT_ROOT/scripts/add-factory.sh" --target "$FACTORY_NO_SANDBOX" >/dev/null 2>&1; then
   fail 'add-factory accepted a product without .claude/settings.json'
 fi
+
+# A Node product with Playwright gets the browser installed in setup.sh.
+PLAYWRIGHT_TARGET="$TEMP_ROOT/factory-playwright"
+mkdir -p "$PLAYWRIGHT_TARGET/.git"
+printf '{"devDependencies":{"@playwright/test":"1.0.0"}}\n' > "$PLAYWRIGHT_TARGET/package.json"
+"$KIT_ROOT/scripts/add-sandbox.sh" --target "$PLAYWRIGHT_TARGET" --level agent > /dev/null
+"$KIT_ROOT/scripts/add-factory.sh" --target "$PLAYWRIGHT_TARGET" > /dev/null
+assert_contains "$PLAYWRIGHT_TARGET/.factory/setup.sh" 'npx playwright install --with-deps chromium'
+bash -n "$PLAYWRIGHT_TARGET/.factory/setup.sh" || fail 'setup.sh with Playwright has a syntax error'
 
 # A generic stack gets check scripts that fail until configured.
 GENERIC_TARGET="$TEMP_ROOT/factory-generic"

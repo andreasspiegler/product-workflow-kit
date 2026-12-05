@@ -16,7 +16,7 @@ Workflow Kit (versioned Git repository)
         ▼
 Product-local context (pinned kit commit)
   ├── AGENTS.md            shared working agreement
-  ├── PRODUCT.md           outcome, scope, constraints, data, environments, success signal
+  ├── PRODUCT.md           outcome, scope, constraints, data, environments, decision rights, success signal
   ├── DESIGN.md            reusable experience and design direction
   ├── CODING_STANDARDS.md  judgement-call rules a review checks
   ├── GLOSSARY.md          domain language, created with its first term
@@ -65,7 +65,7 @@ Learn ───────────────────────► o
 
 There is no separate specification document. The specification of a slice lives in its issue as acceptance criteria; only decisions and contracts that must outlive the issue move into `docs/decisions/`. The repository keeps durable context, the tracker keeps work state.
 
-Human decision gates stay explicit at every step: consequential choices, external resources, paid tools, and releases wait for approval. [`examples/microsite`](examples/microsite/) shows a filled `PRODUCT.md`, `DESIGN.md`, and one decision record for calibrating depth.
+Human decision gates stay explicit at every step: consequential choices, external resources, paid tools, and releases wait for approval. `PRODUCT.md` records the product's decision rights: what agents decide on their own and report, and what always waits for a person. Agents ask only for the second, in one round with recommendations. [`examples/microsite`](examples/microsite/) shows a filled `PRODUCT.md`, `DESIGN.md`, and one decision record for calibrating depth.
 
 ## What V3 and V4 establish
 
@@ -78,6 +78,7 @@ Human decision gates stay explicit at every step: consequential choices, externa
 | Deployment as the finish line | Relevant releases include a post-launch signal and a decision to iterate, scale, stop, or investigate. |
 | Every gate waits for a person | Each product chooses `human-led` or `factory` mode. The factory takes gates only up to its autonomy ceiling, escalates fixed gates with a round of questions, and never deploys to production. (V4) |
 | Questions one at a time, terms used loosely | Questions in rounds with recommended answers; domain language in `GLOSSARY.md`. (V4) |
+| Agents ask before every routine step | Recorded decision rights: agents decide and report how to build, test, and ship to staging; only reserved decisions wait for a person, in interactive sessions and the factory alike. (V4.1) |
 | One review pass | Review on separate Spec and Standards axes, with `CODING_STANDARDS.md` read at review time and mechanical rules turned into automated checks. (V4) |
 
 ## Skills
@@ -141,20 +142,30 @@ Each product also decides who resolves the human gates in day-to-day work. `kick
 | Mode | What happens |
 | --- | --- |
 | `human-led` | Default. A person decides at every gate; agents create evidence. |
-| `factory` | Labelling an issue `factory:ready` starts a GitHub Actions workflow: Claude writes visible acceptance tests and hidden tests, implements and opens a pull request without seeing the hidden tests, a deterministic stage re-runs every check including the hidden tests and rejects changes to protected paths or dependencies, a second Claude pass reviews with a fresh context, and the workflow merges and optionally deploys to staging. Failed checks or reviews go back for up to two rework rounds. Issues that are too big are proposed as sub-issues with dependencies and, after approval, worked through one at a time; every tenth merge triggers a retro pull request. Work above the autonomy ceiling, and every gate the factory may not take, comes back labelled `factory:needs-human` with a question and options; answering in the issue restarts the factory. Agents only see comments from people with write access. |
+| `factory` | Labelling an issue `factory:ready` starts a GitHub Actions workflow: Claude writes visible acceptance tests and hidden tests, implements and opens a pull request without seeing the hidden tests, a deterministic stage re-runs every check including the hidden tests and rejects changes to protected paths or dependencies, a second Claude pass reviews with a fresh context, and the workflow merges and optionally deploys to staging. Failed checks or reviews go back for up to two rework rounds. Issues that are too big are proposed as sub-issues with dependencies and, after approval, worked through one at a time; every tenth merge triggers a retro pull request. Work above the autonomy ceiling, and every gate the factory may not take, comes back labelled `factory:needs-human` with a question and options; answering in the issue restarts the factory. A stage that fails for another reason is retried once automatically; after that, replying `retry` restarts it. Agents only see comments from people with write access. |
 
 ```bash
 ./scripts/install.sh --target ../my-product --runtime claude --sandbox container --mode factory --stack node
 ./scripts/add-factory.sh --target ../existing-product --stack python
 ```
 
-`PRODUCT.md` records `mode`, `autonomy_ceiling` (`nano`, `micro`, or `standard`), `merge` (`auto` or `pr-only`), and `deploy` (`staging-auto` or `human`); the workflow reads these values before any agent runs. Production deployment always stays human. Factory mode needs agent isolation at level `agent` or `container` and a one-time manual setup (Claude GitHub App, secret, labels, check scripts, staging workflow) described in [`templates/factory/README.md`](templates/factory/README.md), which is installed as `.factory/README.md`. Interactive sessions follow the human-led rules in both modes.
+`PRODUCT.md` records `mode`, `autonomy_ceiling` (`nano`, `micro`, or `standard`), `merge` (`auto` or `pr-only`), and `deploy` (`staging-auto` or `human`); the workflow reads these values before any agent runs. Production deployment always stays human. Factory mode needs agent isolation at level `agent` or `container` and a one-time manual setup (Claude GitHub App, secret, labels, check scripts, staging workflow) described in [`templates/factory/README.md`](templates/factory/README.md), which is installed as `.factory/README.md`. Interactive sessions in both modes follow the decision rights recorded in `PRODUCT.md`.
 
 The product can deliberately upgrade later: review the newer kit version, update the local skill copy or symlink, and record the new version in `PRODUCT.md`.
 
 ### Versioning
 
 Releases are tagged `vMAJOR.MINOR.PATCH` on `main`. Bump MAJOR for a breaking change to a skill's contract or a template's structure, MINOR for a new skill or capability, PATCH for fixes and docs. `scripts/install.sh` pins to the nearest tag automatically; run `git tag -l` in the kit checkout to see available versions.
+
+### Upgrading to v4.1
+
+V4.1 replaces "ask before every external step" with recorded decision rights and makes the factory more robust. A product on v4.0 keeps working; to upgrade:
+
+1. Add the "Decision rights" section from `templates/product/PRODUCT.md` to `PRODUCT.md`, keep or adjust its defaults, and move product-specific gates (for example legal texts or pricing data) into its second list.
+2. Merge the changed lines of `templates/product/AGENTS.md` into the product's `AGENTS.md`: the working rule on decision rights, the "Human gates" section, and the last sentence of "Operating mode".
+3. Update the local skill copies (`factory-run`, `feature`, `kickoff`).
+4. In factory mode, replace the three workflows with the new templates, re-applying any local changes, and check that `.factory/setup.sh` installs everything the tests need on a fresh runner, such as browsers.
+5. Record the new version and the date in `PRODUCT.md`.
 
 ### Upgrading to v4
 

@@ -42,6 +42,11 @@ env:
   ISSUE: ${{ github.event.issue.number || inputs.issue }}
   BRANCH: factory/issue-${{ github.event.issue.number || inputs.issue }}
   BASE: ${{ github.event.repository.default_branch }}
+  # Claude Code moves a Bash command that runs longer than its default limit (2 minutes) to the
+  # background, and a headless stage then ends without the result. A full .factory/check.sh often
+  # takes longer, so every agent step gets generous limits below the job timeouts.
+  BASH_DEFAULT_TIMEOUT_MS: ${{ vars.FACTORY_BASH_TIMEOUT_MS || '900000' }}
+  BASH_MAX_TIMEOUT_MS: '1800000'
 
 jobs:
   route:
@@ -91,9 +96,11 @@ jobs:
               if [[ "$last" == *"<!-- factory:decompose -->"* && "$answer" =~ ^(yes|ja|y|ok|okay)$ ]]; then
                 mode=decompose
                 gh issue edit "$ISSUE" --repo "$GITHUB_REPOSITORY" --add-label factory:running --remove-label factory:needs-human
-              elif [[ "$last" == *"<!-- factory:question -->"* || "$last" == *"<!-- factory:decompose -->"* ]]; then
+              elif [[ "$last" == *"<!-- factory:question -->"* || "$last" == *"<!-- factory:decompose -->"* ]] ||
+                   [[ "$last" == *"<!-- factory:stopped -->"* && "$answer" =~ ^(retry|again|nochmal|neustart)$ ]]; then
                 mode=answer
                 # An answer restarts the factory from scratch with the answer as binding context.
+                # After a stop without a question (a failed stage), a one-word "retry" does the same.
                 for pr in $(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq '.[].number'); do
                   gh pr close "$pr" --repo "$GITHUB_REPOSITORY" --comment "Closed: the factory restarts issue #$ISSUE after an answer."
                 done
@@ -110,7 +117,7 @@ jobs:
     needs: route
     if: needs.route.outputs.mode == 'start' || needs.route.outputs.mode == 'answer'
     runs-on: ${{ vars.FACTORY_RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 30
+    timeout-minutes: ${{ fromJSON(vars.FACTORY_TIMEOUT_SPEC || '60') }}
     permissions:
       contents: write
       issues: read
@@ -173,8 +180,10 @@ jobs:
 
       - name: Write visible and hidden acceptance tests
         id: claude
+        # A transient failure (an API error, no structured result) gets one retry below.
+        continue-on-error: true
         uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
-        with:
+        with: &spec-agent
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Parts of a decomposed issue are started by the factory itself.
@@ -192,11 +201,33 @@ jobs:
             --disallowedTools "Bash(gh:*),Bash(git push --force:*),Bash(git push -f:*)"
             --json-schema '{"type":"object","properties":{"proceed":{"type":"boolean"},"risk":{"type":"string","enum":["nano","micro","standard","large"]},"reason":{"type":"string"},"questions":{"type":"array","maxItems":5,"items":{"type":"object","properties":{"question":{"type":"string"},"options":{"type":"array","items":{"type":"string"}},"recommendation":{"type":"string"}},"required":["question","recommendation"]}},"decomposition":{"type":"array","maxItems":8,"items":{"type":"object","properties":{"title":{"type":"string"},"behavior":{"type":"string"},"criteria":{"type":"array","items":{"type":"string"}},"blocked_by":{"type":"array","items":{"type":"integer"}}},"required":["title","behavior","criteria"]}}},"required":["proceed","risk","reason"]}'
 
+      - name: Decide whether a retry can help
+        id: again
+        if: steps.claude.outcome == 'failure'
+        env:
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          # Running out of turns would happen again; anything else may be transient.
+          subtype="$(jq -r '[.[] | select(.type == "result")] | last | .subtype // ""' "$EXECUTION_FILE" 2>/dev/null || true)"
+          if [[ "$subtype" == error_max_turns ]]; then echo "retry=false"; else echo "retry=true"; fi >> "$GITHUB_OUTPUT"
+
+      - name: Write visible and hidden acceptance tests (retry)
+        id: retry
+        if: steps.again.outputs.retry == 'true'
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
+        with: *spec-agent
+
+      - name: Stop when no attempt succeeded
+        if: steps.claude.outcome == 'failure' && steps.retry.outcome != 'success'
+        run: |
+          echo "::error::The agent step failed; see the attempts above."
+          exit 1
+
       - name: Decide deterministically whether to proceed
         id: decide
         env:
           GH_TOKEN: ${{ github.token }}
-          RESULT: ${{ steps.claude.outputs.structured_output }}
+          RESULT: ${{ steps.retry.outputs.structured_output || steps.claude.outputs.structured_output }}
           CEILING: ${{ steps.policy.outputs.ceiling }}
         run: |
           result="${RESULT:-}"; [[ -n "$result" ]] || result='{}'
@@ -514,6 +545,9 @@ jobs:
               + "Recommended: \($q.recommendation)") | join("\n\n---\n\n")' <<<"$questions")"
             body="$(printf '%s\n\n%s\n\nAnswer in a comment on this issue, for example "Q1: 2", or "yes" to accept every recommendation. The factory then starts again and treats your answer as binding.' \
               "$body" "$asked")"
+          fi
+          if [[ "$marker" == stopped ]]; then
+            body="$(printf '%s\n\nOnce the cause is fixed, reply \x60retry\x60 to start again from the spec stage.' "$body")"
           fi
           gh issue edit "$ISSUE" --repo "$GITHUB_REPOSITORY" --remove-label factory:running --add-label "$label"
           printf '<!-- factory:%s -->\n**Factory:** %s\n\nRun: %s\n' "$marker" "$body" "$RUN_URL" | gh issue comment "$ISSUE" --repo "$GITHUB_REPOSITORY" --body-file -

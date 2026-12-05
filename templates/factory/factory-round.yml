@@ -47,11 +47,16 @@ env:
   ISSUE: ${{ inputs.issue }}
   BRANCH: factory/issue-${{ inputs.issue }}
   BASE: ${{ github.event.repository.default_branch }}
+  # Claude Code moves a Bash command that runs longer than its default limit (2 minutes) to the
+  # background, and a headless stage then ends without the result. A full .factory/check.sh often
+  # takes longer, so every agent step gets generous limits below the job timeouts.
+  BASH_DEFAULT_TIMEOUT_MS: ${{ vars.FACTORY_BASH_TIMEOUT_MS || '900000' }}
+  BASH_MAX_TIMEOUT_MS: '1800000'
 
 jobs:
   build:
     runs-on: ${{ vars.FACTORY_RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 60
+    timeout-minutes: ${{ fromJSON(vars.FACTORY_TIMEOUT_BUILD || '90') }}
     permissions:
       contents: write
       issues: read
@@ -94,8 +99,10 @@ jobs:
 
       - name: Implement and open or update the pull request
         id: claude
+        # A transient failure (an API error, no structured result) gets one retry below.
+        continue-on-error: true
         uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
-        with:
+        with: &build-agent
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Parts of a decomposed issue are started by the factory itself.
@@ -114,11 +121,33 @@ jobs:
             --disallowedTools "Edit(./tests/acceptance/**),Write(./tests/acceptance/**),Bash(gh issue:*),Bash(gh api:*),Bash(gh pr view:*),Bash(gh pr merge:*),Bash(gh run:*),Bash(git push --force:*),Bash(git push -f:*)"
             --json-schema '{"type":"object","properties":{"status":{"type":"string","enum":["opened","updated","blocked"]},"reason":{"type":"string"},"questions":{"type":"array","maxItems":5,"items":{"type":"object","properties":{"question":{"type":"string"},"options":{"type":"array","items":{"type":"string"}},"recommendation":{"type":"string"}},"required":["question","recommendation"]}}},"required":["status","reason"]}'
 
+      - name: Decide whether a retry can help
+        id: again
+        if: steps.claude.outcome == 'failure'
+        env:
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          # Running out of turns would happen again; anything else may be transient.
+          subtype="$(jq -r '[.[] | select(.type == "result")] | last | .subtype // ""' "$EXECUTION_FILE" 2>/dev/null || true)"
+          if [[ "$subtype" == error_max_turns ]]; then echo "retry=false"; else echo "retry=true"; fi >> "$GITHUB_OUTPUT"
+
+      - name: Implement and open or update the pull request (retry)
+        id: retry
+        if: steps.again.outputs.retry == 'true'
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
+        with: *build-agent
+
+      - name: Stop when no attempt succeeded
+        if: steps.claude.outcome == 'failure' && steps.retry.outcome != 'success'
+        run: |
+          echo "::error::The agent step failed; see the attempts above."
+          exit 1
+
       - name: Find the pull request
         id: pr
         env:
           GH_TOKEN: ${{ github.token }}
-          RESULT: ${{ steps.claude.outputs.structured_output }}
+          RESULT: ${{ steps.retry.outputs.structured_output || steps.claude.outputs.structured_output }}
         run: |
           result="${RESULT:-}"; [[ -n "$result" ]] || result='{}'
           delimiter="EOF_$(openssl rand -hex 8)"
@@ -140,7 +169,7 @@ jobs:
     needs: build
     if: needs.build.outputs.ok == 'true'
     runs-on: ${{ vars.FACTORY_RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 30
+    timeout-minutes: ${{ fromJSON(vars.FACTORY_TIMEOUT_VERIFY || '45') }}
     permissions:
       contents: read
     outputs:
@@ -231,7 +260,7 @@ jobs:
     needs: [build, verify]
     if: needs.verify.outputs.ok == 'true'
     runs-on: ${{ vars.FACTORY_RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 30
+    timeout-minutes: ${{ fromJSON(vars.FACTORY_TIMEOUT_REVIEW || '45') }}
     permissions:
       contents: read
       issues: read
@@ -276,8 +305,10 @@ jobs:
 
       - name: Review independently
         id: claude
+        # A transient failure (an API error, no structured result) gets one retry below.
+        continue-on-error: true
         uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
-        with:
+        with: &review-agent
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Parts of a decomposed issue are started by the factory itself.
@@ -294,13 +325,35 @@ jobs:
             --disallowedTools "Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch"
             --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["pass","fail"]},"reason":{"type":"string"},"findings":{"type":"string"}},"required":["verdict","reason","findings"]}'
 
+      - name: Decide whether a retry can help
+        id: again
+        if: steps.claude.outcome == 'failure'
+        env:
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          # Running out of turns would happen again; anything else may be transient.
+          subtype="$(jq -r '[.[] | select(.type == "result")] | last | .subtype // ""' "$EXECUTION_FILE" 2>/dev/null || true)"
+          if [[ "$subtype" == error_max_turns ]]; then echo "retry=false"; else echo "retry=true"; fi >> "$GITHUB_OUTPUT"
+
+      - name: Review independently (retry)
+        id: retry
+        if: steps.again.outputs.retry == 'true'
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1.0.290
+        with: *review-agent
+
+      - name: Stop when no attempt succeeded
+        if: steps.claude.outcome == 'failure' && steps.retry.outcome != 'success'
+        run: |
+          echo "::error::The agent step failed; see the attempts above."
+          exit 1
+
       - name: Post the review and read the verdict
         id: verdict
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ needs.build.outputs.pr }}
           ROUND: ${{ inputs.round }}
-          RESULT: ${{ steps.claude.outputs.structured_output }}
+          RESULT: ${{ steps.retry.outputs.structured_output || steps.claude.outputs.structured_output }}
         run: |
           result="${RESULT:-}"; [[ -n "$result" ]] || result='{}'
           verdict="$(jq -r '.verdict // "fail"' <<<"$result")"

@@ -23,17 +23,30 @@ You run without a human. Nobody will answer a question, approve a choice, or rea
 
 ## Stop with a question instead of deciding
 
-In the spec stage, set `proceed` to `false`; in the build stage, set `status` to `blocked`. Then fill `reason`, and when a person's decisions would unblock the work, also `questions`: every open decision whose answer does not depend on another open one, as a round of up to five. Give each a `question` worded so that "yes" accepts your `recommendation` (with a one-line reason) and, where there are real alternatives, two or three concrete `options`. Name the decision, not a vague concern; find facts yourself instead of asking for them. Stop when any of these is true:
+In the spec stage, set `proceed` to `false`; in the build stage, set `status` to `blocked`. Then fill `reason`, and when a person's decisions would unblock the work, also `questions`: every open decision whose answer does not depend on another open one, as a round of up to five. Give each a `question` worded so that "yes" accepts your `recommendation` (with a one-line reason) and, where there are real alternatives, two or three concrete `options`. Name the decision, not a vague concern; find facts yourself instead of asking for them. Stop when any of these is true, and only then:
 
 - The risk is above `autonomy_ceiling` in `PRODUCT.md`. Calibrate: `nano` is an isolated copy, style, or configuration value fix; `micro` is a small behavior change within one existing pattern and area; `standard` is a known-pattern feature across a few files with no new contract; `large` is everything else and is never autonomous.
 - The work touches authentication, authorization, payments, personal or sensitive data, a data migration or deletion, secrets, infrastructure, CI, or deployment configuration.
 - It needs a new dependency, a paid service, an external account, or a change to a protected path.
 - It introduces a new user journey, a design-system change, or a consequential visual direction.
-- It conflicts with the outcome, scope, non-goals, or constraints in `PRODUCT.md`, or with a decision in `docs/decisions/`.
+- It touches anything `PRODUCT.md` lists under "Decision rights" as always a person.
+- The work is meant to change, or would contradict, the outcome, scope, non-goals, or constraints in `PRODUCT.md`, approved data, or a decision in `docs/decisions/`.
 - An acceptance criterion is ambiguous, missing, or cannot be verified by an automated test. Every criterion needs an executable check; the factory does not merge on judgment alone.
 - Three evidence-backed attempts to fix an unexpected failure have not worked (no question needed; explain the failure).
 
-Stopping early is a correct outcome, not a failure.
+Stopping early is a correct outcome, not a failure. Stopping without need is not: every question interrupts a person.
+
+## Decide instead of asking
+
+Decide these yourself, without a question, and record each material choice under **Assumptions** in the pull request (the spec stage names them in `reason`):
+
+- Anything `PRODUCT.md` lists under "Decision rights" as decided by agents.
+- How to build and test the work: approach, file layout, names from the glossary, test technique (for example how a test reads fixtures or data), and how to work around a tool limit with the existing dependencies.
+- Facts you can find in the repository, its documentation, the data, or `issue.md`.
+- Conflicts between an example in the issue and an approved source (data, `DESIGN.md`, `docs/decisions/`, earlier answers in `issue.md`): follow the source and name the discrepancy.
+- Applying an approved template or rule to further cases, as long as only approved values go in.
+
+When a check fails because of the environment rather than the change (a missing browser or tool, a timeout, a network limit), say so in `reason`, starting with `Environment:`, and name the fix a person must make outside the protected paths you cannot change. Do not ask a question about it; there is nothing to decide.
 
 ## Propose a decomposition when only size stops you
 
@@ -62,7 +75,7 @@ Return `proceed`, `risk`, and `reason`, plus `questions` when you stop for decis
 5. In round 1, open the pull request with `gh pr create --base <default branch> --head <branch>`. In a rework round, fix exactly the findings in the latest `<!-- factory:findings -->` comment, push to the same branch, and update the body with `gh pr edit <number> --body-file <file>`; never open a second pull request.
 6. The pull request body contains `Closes #<n>`, the risk level, and a verification record per the `quality-release` skill: each acceptance criterion mapped to its test and result, other checks run, known limits, and the rollback path. Add **Assumptions** (one per line, or "none") and a **Confidence** line: `Confident` only if you built what the criteria require, every check passed, and you made no material assumption; otherwise `Please check closely` with the reason.
 
-Return `status` (`opened`, `updated`, or `blocked`) and `reason`, plus `questions` when blocked on decisions.
+Return `status` (`opened`, `updated`, or `blocked`) and `reason`, plus `questions` when blocked on decisions a person owns.
 
 ## Stage: review
 

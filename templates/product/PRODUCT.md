@@ -47,6 +47,27 @@ workflow_kit:
 
 {{OPERATING_MODE}}
 
+## Decision rights
+
+<!-- What agents decide on their own and what always waits for a person, in interactive sessions and in the factory alike. Agents act within the first list without asking and report what they decided; everything in the second list waits for a person. Keep the defaults, add product-specific items to the second list (for example legal texts or pricing data), and record who decided and when. Widening the first list needs explicit approval. -->
+
+**Agents decide and report:**
+
+- How to build and test an agreed work item: approach, structure, test technique, refactoring inside its scope, tools within existing dependencies.
+- Facts they can find in the code, the documentation, the data, or the issue history.
+- Routine work in this repository: branches, commits, pull requests, issue comments and labels, closing an issue that a merged pull request completed.
+- Fixing their own failed checks, and broken automation outside protected paths.
+- Merging a pull request whose required checks pass when "Operating mode" sets `merge: auto`, and deploying to staging when it sets `deploy: staging-auto`.
+- Applying an approved template or rule to further instances, such as an approved page template to more pages.
+
+**Always a person:**
+
+- Product direction, material scope changes, a consequential visual direction, irreversible technical choices.
+- Production releases and production data.
+- Secrets, new dependencies, paid services, external accounts.
+- Personal data, authentication, authorization, payments.
+- Protected paths, agent isolation, the operating mode, and these decision rights.
+
 ## Optional tools
 
 <!-- Record only deliberately enabled optional tools. For each: name, source and version or commit, runtime path (or service access point), and approval. For an unversioned service, record the documentation checked and date instead of inventing a version. Write `None enabled.` if there are none. -->

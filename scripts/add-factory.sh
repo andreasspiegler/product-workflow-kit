@@ -86,6 +86,10 @@ uv sync"
     ;;
   node)
     if [[ -f "$TARGET/package-lock.json" ]]; then SETUP_BODY="npm ci"; else SETUP_BODY="npm install"; fi
+    # Browser tests fail in every factory stage when the runner lacks the browser.
+    if grep -q '"@playwright/test"' "$TARGET/package.json"; then
+      SETUP_BODY+=$'\n'"npx playwright install --with-deps chromium"
+    fi
     CHECK_BODY="npm test"
     ;;
   generic)

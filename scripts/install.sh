@@ -347,7 +347,14 @@ if [[ ${#AGENTS[@]} -gt 0 ]]; then
     fi
     mkdir -p "$TARGET/$agent_dir"
     for agent in "${AGENTS[@]}"; do
-      cp "$KIT_ROOT/agents/$agent.md" "$TARGET/$agent_dir/$agent.md"
+      if [[ "$runtime" == claude ]]; then
+        cp "$KIT_ROOT/agents/$agent.md" "$TARGET/$agent_dir/$agent.md"
+      else
+        # The `model:` line is a Claude Code alias (opus, sonnet, haiku). OpenCode
+        # expects provider/model IDs, so its agents inherit the configured model.
+        awk 'NR == 1 && $0 == "---" { fm = 1 } fm && NR > 1 && $0 == "---" { fm = 0 } !(fm && /^model:/) { print }' \
+          "$KIT_ROOT/agents/$agent.md" > "$TARGET/$agent_dir/$agent.md"
+      fi
     done
   done
 fi

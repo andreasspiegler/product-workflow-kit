@@ -73,6 +73,9 @@ done
 
 assert_file "$TARGET/.claude/agents/tech-lead.md"
 assert_file "$TARGET/.opencode/agents/tech-lead.md"
+assert_contains "$TARGET/.claude/agents/tech-lead.md" 'model: opus'
+! grep -q '^model:' "$TARGET/.opencode/agents/tech-lead.md" || fail 'OpenCode agents must not receive a Claude Code model alias'
+assert_contains "$TARGET/.opencode/agents/tech-lead.md" 'name: tech-lead'
 [[ ! -e "$TARGET/.agents/agents/tech-lead.md" ]] || fail 'Codex must not receive an agent brief directory'
 
 if "$KIT_ROOT/scripts/install.sh" --target "$TARGET" --runtime claude --kit-version smoke-test-version >/dev/null 2>&1; then

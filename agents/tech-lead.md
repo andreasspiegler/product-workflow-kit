@@ -4,6 +4,7 @@ description: >-
   Technical partner for feasibility, architecture, data and API boundaries,
   security, reliability, delivery risk, and deployment choices. Use when a
   change involves consequential technical trade-offs or operational risk.
+model: opus
 ---
 
 # Tech lead

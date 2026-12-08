@@ -63,7 +63,7 @@ When automated verification is not credible for the risk, record the focused man
 
 ## Separate verification for high risk
 
-For a high-risk change — authentication, payments, personal data, a migration, or a first public launch — verify in a pass separate from the one that built it, for example by delegating to `qa-lead`. That pass reports findings with evidence and does not fix them; after the fix, re-run the affected checks.
+For a high-risk change — authentication, payments, personal data, a migration, or a first public launch — verify in a pass separate from the one that built it, for example by delegating to `qa-lead`. Give this pass the most capable model the runtime offers (in Claude Code, `fable`); it is the one case where the kit pays that premium, because a missed defect here is hard to reverse. That pass reports findings with evidence and does not fix them; after the fix, re-run the affected checks.
 
 ## Factory mode
 

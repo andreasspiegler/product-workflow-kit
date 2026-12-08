@@ -4,6 +4,7 @@ description: >-
   UX research partner for bounded questions about users, problems, concepts,
   journeys, and usability. Use when credible evidence could change a product or
   design decision.
+model: sonnet
 ---
 
 # UX researcher

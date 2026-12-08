@@ -20,6 +20,8 @@ The local skill directory can be a copy or a symlink depending on the team's upd
 
 Hooks, plugin manifests, model permissions, browser access, MCP connectors, and subagent configuration are runtime-specific. They remain opt-in adapters and should never be installed globally by default. A project can use the same product workflow without having identical configuration files.
 
+Model routing is the exception that ships with the briefs: each file in `agents/` names a Claude Code model alias (`opus`, `sonnet`) in its frontmatter, and the factory workflows choose a model per stage. The installer strips the alias from OpenCode agents, which expect `provider/model` IDs. The routing rules are in [`agents/README.md`](../agents/README.md#model-routing).
+
 Deny agent read access to `.env*` and other secret files through each runtime's permission configuration. This is a project-local setting; the portable rule lives in `AGENTS.md`.
 
 Agent isolation is a per-product decision recorded in `PRODUCT.md`. `scripts/add-sandbox.sh` installs it for Claude Code (`.claude/settings.json`, optionally `.devcontainer/`). Codex and OpenCode have their own sandbox and permission models; configure them separately and record what is covered.

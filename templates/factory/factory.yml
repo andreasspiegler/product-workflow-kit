@@ -195,7 +195,7 @@ jobs:
           claude_args: |
             --permission-mode auto
             --max-turns ${{ vars.FACTORY_MAX_TURNS_SPEC || '40' }}
-            ${{ vars.FACTORY_MODEL && format('--model {0}', vars.FACTORY_MODEL) || '' }}
+            --model ${{ vars.FACTORY_MODEL_SPEC || vars.FACTORY_MODEL || 'opus' }}
             --add-dir ${{ runner.temp }}/factory-context
             --allowedTools "Bash(.factory/check.sh),Bash(git add:*),Bash(git commit:*),Bash(git push origin HEAD)"
             --disallowedTools "Bash(gh:*),Bash(git push --force:*),Bash(git push -f:*)"

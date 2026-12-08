@@ -3,6 +3,7 @@ name: product-analyst
 description: >-
   Product analytics partner for measurement design, tracking quality, funnel or
   retention analysis, and experiments when data can change a product decision.
+model: sonnet
 ---
 
 # Product analyst

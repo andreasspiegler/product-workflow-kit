@@ -4,6 +4,7 @@ description: >-
   Business strategy partner for bounded viability, positioning, pricing, unit
   economics, and strategic-bet questions that could materially change product
   scope or direction.
+model: opus
 ---
 
 # Business strategist

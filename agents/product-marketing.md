@@ -3,6 +3,7 @@ name: product-marketing
 description: >-
   Product marketing partner for positioning, messaging, launch readiness, and
   lifecycle communication when communication can affect adoption or learning.
+model: sonnet
 ---
 
 # Product marketing

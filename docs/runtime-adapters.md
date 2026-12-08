@@ -18,7 +18,7 @@ The local skill directory can be a copy or a symlink depending on the team's upd
 
 ## What does not travel unchanged
 
-Hooks, plugin manifests, model permissions, browser access, MCP connectors, and subagent configuration are runtime-specific. They remain opt-in adapters and should never be installed globally by default. A project can use the same product workflow without having identical configuration files.
+Hooks, plugin manifests, model permissions, browser access, MCP connectors, and subagent configuration are runtime-specific. They remain opt-in adapters and should never be installed globally by default. The one deliberate exception is guest mode (`scripts/install-user.sh`), which installs the working rules, prefixed skill copies, and role agents at user level for repositories that must not receive kit files; it runs only when you start it, touches only what its manifest lists, and currently covers Claude Code. See the [README](../README.md#work-in-repositories-that-do-not-use-the-kit). A project can use the same product workflow without having identical configuration files.
 
 Model routing is the exception that ships with the briefs: each file in `agents/` names a Claude Code model alias (`opus`, `sonnet`) in its frontmatter, and the factory workflows choose a model per stage. The installer strips the alias from OpenCode agents, which expect `provider/model` IDs. The routing rules are in [`agents/README.md`](../agents/README.md#model-routing).
 

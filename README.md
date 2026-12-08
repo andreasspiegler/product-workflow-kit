@@ -177,12 +177,31 @@ A product on v3 keeps working until it deliberately upgrades. To upgrade:
 4. Copy `templates/product/CODING_STANDARDS.md` into the product root, and merge the new `AGENTS.md` lines on the glossary, coding standards, durable decisions, and operating mode into the product's `AGENTS.md`.
 5. Record `v4.0.0` and the date in `PRODUCT.md`.
 
+## Work in repositories that do not use the kit
+
+Some repositories must not receive kit files, for example a client's codebase. Guest mode brings the kit's working rules, skills, and role agents to them at user level, outside any repository. It currently covers Claude Code:
+
+```bash
+./scripts/install-user.sh
+```
+
+| Installed into `~/.claude/` | What it does |
+| --- | --- |
+| A marked block in `CLAUDE.md` | The kit's working rules and model routing. The project's own instructions and conventions always win; the block only fills gaps and forbids adding kit files to the repository. Your other instructions in the file stay untouched. |
+| `skills/kit-feature`, `kit-requirements-quality`, `kit-quality-release`, `kit-product-design`, `kit-retro` | Guest copies of the skills. They read the project's README, contribution guide, agent instructions, and tracker in place of the kit files and put their results into the issue, the pull request, or the conversation. The `kit-` prefix matters: in Claude Code a personal skill takes precedence over a project skill of the same name, so unprefixed copies would override a kit product's pinned skills. Each copy also hands over to the product's own skill when it finds the kit's `PRODUCT.md`. |
+| `agents/` | The role briefs with their model routing. A project agent of the same name takes precedence, so kit products keep their pinned agents. |
+
+Context worth keeping that the project does not hold, such as its outcome, domain terms, or decisions, goes into a private folder outside the repository, `~/.product-context/<project>/`, and only with your approval. `kickoff` and factory mode stay with kit products.
+
+Run the script again after updating the kit checkout to update the installation; it replaces only what its manifest lists and refuses to overwrite skills or agents it did not install. Choose a subset with `--skill` and `--agent` or `--no-agents`, and remove everything with `--uninstall`.
+
 ## Maintainer checks
 
-Run the installer smoke test before tagging a release. It creates a temporary product directory, installs the core skills for Claude Code, Codex, and OpenCode, checks the optional-agent path, confirms overwrite protection, checks that a Codex-only install gets no `CLAUDE.md`, renders both agent isolation levels, and installs factory mode:
+Run the installer smoke tests before tagging a release. `test-install.sh` creates a temporary product directory, installs the core skills for Claude Code, Codex, and OpenCode, checks the optional-agent path, confirms overwrite protection, checks that a Codex-only install gets no `CLAUDE.md`, renders both agent isolation levels, and installs factory mode. `test-install-user.sh` installs guest mode into a temporary user directory and checks updates, overwrite protection, and a clean uninstall:
 
 ```bash
 ./scripts/test-install.sh
+./scripts/test-install-user.sh
 ```
 
 ## Manual installation
@@ -269,9 +288,10 @@ The links are sources and implementation references, not recommendations to inst
 agents/                 optional specialist role briefs
 docs/                   adapter guide and the operating-modes overview
 examples/               worked example for calibrating PRODUCT.md/DESIGN.md depth
-scripts/                installer, agent isolation and factory installers, and smoke test
+scripts/                installers (product, guest mode, agent isolation, factory) and smoke tests
 skills/                 canonical workflow skills
 templates/product/      product-local shared context
+templates/user/         guest-mode working rules and skill section for user-level installs
 templates/sandbox/      agent isolation templates (Claude Code settings, Dev Container)
 templates/factory/      factory mode workflow and setup checklist
 ```

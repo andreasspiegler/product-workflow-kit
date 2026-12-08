@@ -177,12 +177,37 @@ A product on v3 keeps working until it deliberately upgrades. To upgrade:
 4. Copy `templates/product/CODING_STANDARDS.md` into the product root, and merge the new `AGENTS.md` lines on the glossary, coding standards, durable decisions, and operating mode into the product's `AGENTS.md`.
 5. Record `v4.0.0` and the date in `PRODUCT.md`.
 
+## Work in repositories that do not use the kit
+
+Some repositories must not receive kit files, for example a client's codebase. Guest mode brings the kit's working rules, skills, and role agents to them at user level, outside any repository:
+
+```bash
+./scripts/install-user.sh                                                  # Claude Code
+./scripts/install-user.sh --runtime claude --runtime codex --runtime opencode
+```
+
+It follows the same pattern as a kit product: one runtime-neutral file holds the rules, and each runtime's own instructions only point at it.
+
+| Installed | What it does |
+| --- | --- |
+| `~/.config/product-workflow-kit/AGENTS.md` | The working rules and model routing. The project's own instructions and conventions always win; the rules only fill gaps and forbid adding kit files to the repository. |
+| Claude Code: a marked block in `~/.claude/CLAUDE.md` | Imports the rules file with `@`, plus a note on the skills and agents below. |
+| Claude Code: `skills/kit-feature`, `kit-requirements-quality`, `kit-quality-release`, `kit-product-design`, `kit-retro` | Guest copies of the skills. They read the project's README, contribution guide, agent instructions, and tracker in place of the kit files and put their results into the issue, the pull request, or the conversation. The `kit-` prefix matters: in Claude Code a personal skill takes precedence over a project skill of the same name, so unprefixed copies would override a kit product's pinned skills. Each copy also hands over to the product's own skill when it finds the kit's `PRODUCT.md`. |
+| Claude Code: `agents/` | The role briefs with their model routing. A project agent of the same name takes precedence, so kit products keep their pinned agents. |
+| Codex: a marked block in `~/.codex/AGENTS.md` | The rules as text, because Codex has no import syntax. Codex ignores this file while a non-empty `AGENTS.override.md` sits next to it; the script warns about that. |
+| OpenCode: a marked block in `~/.config/opencode/AGENTS.md` | The rules as text. Without this file, OpenCode reads `~/.claude/CLAUDE.md` instead, which it cannot follow to the imported rules. |
+
+Text outside the marked blocks stays untouched. Context worth keeping that the project does not hold, such as its outcome, domain terms, or decisions, goes into a private folder outside the repository, `~/.product-context/<project>/`, and only with your approval. `kickoff` and factory mode stay with kit products.
+
+Run the script again after updating the kit checkout, with the same runtimes, to update the installation; it replaces only what its manifest lists and refuses to overwrite skills or agents it did not install. Choose a subset with `--skill` and `--agent` or `--no-agents`, and remove everything with `--uninstall`.
+
 ## Maintainer checks
 
-Run the installer smoke test before tagging a release. It creates a temporary product directory, installs the core skills for Claude Code, Codex, and OpenCode, checks the optional-agent path, confirms overwrite protection, checks that a Codex-only install gets no `CLAUDE.md`, renders both agent isolation levels, and installs factory mode:
+Run the installer smoke tests before tagging a release. `test-install.sh` creates a temporary product directory, installs the core skills for Claude Code, Codex, and OpenCode, checks the optional-agent path, confirms overwrite protection, checks that a Codex-only install gets no `CLAUDE.md`, renders both agent isolation levels, and installs factory mode. `test-install-user.sh` installs guest mode into a temporary user directory and checks updates, overwrite protection, and a clean uninstall:
 
 ```bash
 ./scripts/test-install.sh
+./scripts/test-install-user.sh
 ```
 
 ## Manual installation
@@ -269,9 +294,10 @@ The links are sources and implementation references, not recommendations to inst
 agents/                 optional specialist role briefs
 docs/                   adapter guide and the operating-modes overview
 examples/               worked example for calibrating PRODUCT.md/DESIGN.md depth
-scripts/                installer, agent isolation and factory installers, and smoke test
+scripts/                installers (product, guest mode, agent isolation, factory) and smoke tests
 skills/                 canonical workflow skills
 templates/product/      product-local shared context
+templates/user/         guest-mode rules (AGENTS.md), Claude Code adapter, and skill section
 templates/sandbox/      agent isolation templates (Claude Code settings, Dev Container)
 templates/factory/      factory mode workflow and setup checklist
 ```

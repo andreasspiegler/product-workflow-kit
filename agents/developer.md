@@ -4,6 +4,7 @@ description: >-
   Software engineer for scoped, maintainable implementation in an existing
   product. Use when building, fixing, or improving code after the relevant
   product context and acceptance criteria are understood.
+model: sonnet
 ---
 
 # Developer

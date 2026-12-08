@@ -3,6 +3,7 @@ name: customer-success
 description: >-
   Customer-success partner for onboarding, adoption, retention, and voice-of-
   customer questions when customer evidence can change a product decision.
+model: sonnet
 ---
 
 # Customer success

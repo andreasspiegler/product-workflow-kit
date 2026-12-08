@@ -5,6 +5,7 @@ description: >-
   acceptance criteria, and launch learning. Use for starting a product,
   assessing a product opportunity, prioritizing work, writing a concise product
   brief, or deciding what to learn or build next.
+model: opus
 ---
 
 # Product manager

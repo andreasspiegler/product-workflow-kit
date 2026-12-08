@@ -4,6 +4,7 @@ description: >-
   Quality and release reviewer for acceptance criteria, risk-based testing,
   regression coverage, accessibility, release readiness, and post-launch
   verification.
+model: sonnet
 ---
 
 # QA lead

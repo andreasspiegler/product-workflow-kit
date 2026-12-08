@@ -217,7 +217,7 @@ jobs:
           claude_args: |
             --permission-mode auto
             --max-turns ${{ vars.FACTORY_MAX_TURNS_RETRO || '60' }}
-            ${{ vars.FACTORY_MODEL && format('--model {0}', vars.FACTORY_MODEL) || '' }}
+            --model ${{ vars.FACTORY_MODEL_RETRO || vars.FACTORY_MODEL || 'sonnet' }}
             --add-dir ${{ runner.temp }}/factory-retro
             --allowedTools "Bash(.factory/check.sh),Bash(git add:*),Bash(git commit:*),Bash(git push origin HEAD),Bash(gh pr create:*)"
             --disallowedTools "Bash(gh issue:*),Bash(gh api:*),Bash(gh pr view:*),Bash(gh pr merge:*),Bash(gh run:*),Bash(git push --force:*),Bash(git push -f:*)"

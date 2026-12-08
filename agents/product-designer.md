@@ -4,6 +4,7 @@ description: >-
   Product designer for flows, interaction, visual direction, design systems,
   accessibility, and UX review. Use when a product change has meaningful
   experience or UI risk.
+model: sonnet
 ---
 
 # Product designer

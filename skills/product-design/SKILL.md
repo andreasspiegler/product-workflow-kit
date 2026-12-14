@@ -23,6 +23,8 @@ Identify:
 - required states: empty, loading, error, permissions, responsive, keyboard, and assistive technology where relevant;
 - the decision that needs evidence or human approval.
 
+Use a toast only for brief, non-critical confirmation or an optional undo. Keep errors and anything the user must act on visible in context until resolved.
+
 ## Make a design read
 
 Before proposing a direction or writing UI code, state one concise design read: the surface or journey, its user, the intended or established interaction and visual language, and the existing system or pattern it should lean on. Base it on the product context, the running interface, brand assets, and supplied references; existing product truth wins over generic aesthetic preference.

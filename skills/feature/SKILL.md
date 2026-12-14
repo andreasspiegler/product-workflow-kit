@@ -69,7 +69,7 @@ Use the `product-design` and `quality-release` skills when they address identifi
 
 When triage considers an optional quality aid, keep one concise line in the issue or pull request: `Quality aids considered: <aid> — used, declined, or not available; reason.` Record only aids that were genuinely relevant, not a checklist. Before invoking an external aid, confirm its source, version or commit, runtime path, and approval in `PRODUCT.md`; if it is absent, offer adoption as a decision instead.
 
-For a complex interaction primitive — for example a dialog, popover, menu, select, toast, drag-and-drop interaction, or virtualized list — first inspect the product's existing library and patterns. Reuse them when suitable. If none is suitable, evaluate a maintained accessible primitive before hand-rolling interaction, focus, dismissal, or keyboard behavior; ask before adding a dependency.
+For a complex interaction primitive — for example a dialog, popover, menu, select, toast, drag-and-drop interaction, or virtualized list — first inspect the product's existing library and patterns. Reuse them when suitable. If none is suitable, evaluate a maintained accessible primitive before hand-rolling interaction, focus, dismissal, or keyboard behavior; ask before adding a dependency. For a React web product without an established library, consider [Base UI](https://base-ui.com/) first, through [shadcn/ui](https://ui.shadcn.com/) when the product uses Tailwind. Do not migrate a working Radix product without a concrete reason.
 
 When an intentional simplification has a known ceiling, record that ceiling and a concrete upgrade trigger in the issue or durable decision record. Do not create a separate debt ledger or leave the essential rationale only in a code comment.
 

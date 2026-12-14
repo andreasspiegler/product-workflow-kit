@@ -71,6 +71,8 @@ When triage considers an optional quality aid, keep one concise line in the issu
 
 For a complex interaction primitive — for example a dialog, popover, menu, select, toast, drag-and-drop interaction, or virtualized list — first inspect the product's existing library and patterns. Reuse them when suitable. If none is suitable, evaluate a maintained accessible primitive before hand-rolling interaction, focus, dismissal, or keyboard behavior; ask before adding a dependency. For a React web product without an established library, consider [Base UI](https://base-ui.com/) first, through [shadcn/ui](https://ui.shadcn.com/) when the product uses Tailwind. Do not migrate a working Radix product without a concrete reason.
 
+Before proposing a new UI dependency, name the task rather than a library, then recommend one candidate with evidence: recent releases, maintenance notices, open accessibility issues, and license. Popularity or a curated list is not evidence of maintenance.
+
 When an intentional simplification has a known ceiling, record that ceiling and a concrete upgrade trigger in the issue or durable decision record. Do not create a separate debt ledger or leave the essential rationale only in a code comment.
 
 For an explicit complexity review, use `ponytail-review` on the current diff only when it has been deliberately installed project-locally from a reviewed, pinned source. For a one-off whole-repository simplification audit, use `ponytail-audit` on the same basis. They complement — never replace — correctness, accessibility, security, and product review.

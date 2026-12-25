@@ -30,8 +30,10 @@ For each meaningful change, make the following visible in the issue or pull requ
 1. Acceptance criteria and expected behavior, each mapped to the check that covers it and its result; name every criterion that remains unverified.
 2. Checks performed, their result, and coverage limits.
 3. Important edge, error, and regression scenarios.
-4. Known risks, deferred work, and rollback or mitigation path.
+4. Known risks, deferred work, and rollback or mitigation path. Say plainly whether reverting the merge undoes the change; if it does not, as with deleted data, a migration, or a sent message, name what stays.
 5. For a release, the release gate and the post-launch signal.
+
+When the change is observable, show it before and after: screenshots for a visual change, otherwise the check that failed before the change and passes now.
 
 Use automated tests where they protect repeatable behavior. Add focused manual checks for visual, interaction, accessibility, and environment-specific behavior that tests do not cover.
 
@@ -131,6 +133,8 @@ When test-first is appropriate:
 4. Run the proportionate regression and manual checks that the test cannot replace.
 
 Expected values in a test come from an independent source: the issue's examples, a worked example, or a known-good literal. A test that recomputes the expected value the way the code does is tautological: it passes by construction and protects nothing.
+
+The same holds for a mock of an outside system: take what it returns, raises, or stores from a recorded response, the dependency's documentation or types, or a contract test. A mock that behaves in a way the real dependency never would lets the test pass against behavior that does not exist.
 
 Assert what users of the code can observe: return values, errors, stored state, and effects on outside systems. A test must fail when that behavior breaks and keep passing when only the internals change.
 

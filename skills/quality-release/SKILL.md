@@ -45,6 +45,19 @@ If selected, enable it deliberately for the product, review and pin the CLI and 
 
 An interactive CLI run is evidence for that run, not a durable regression test. When ongoing regression protection is warranted, add a repeatable executable test with assertions, such as a Playwright Test, and run it independently. Browser checks complement rather than replace appropriate accessibility, device, and human review.
 
+## Optional product verification skill
+
+When sessions keep rediscovering how to start and drive the product, or checks are reported as passed although the server or runtime was missing, offer a small product-local verification skill and state its intended gain. Create it only with approval. Skip the offer when existing tests or a documented command already cover the main journeys.
+
+The procedure comes from [`create-verification-skill`](https://github.com/cursor/plugins/blob/3f7f415a493a0d5d42c8a178469f0146e8e7f6a1/pstack/skills/create-verification-skill/SKILL.md) in pstack. Read that pinned version as a reference; the product keeps only the result, not pstack. The result should:
+
+- start, drive, and clean up its own instance with one command, on free ports and with disposable data, without touching a running instance;
+- exercise the main user journeys through the real interface, take expected values from the requirements, and save evidence;
+- distinguish passed, failed, and not run by exit code;
+- be shown to fail when the product is broken on purpose, once for each journey.
+
+Place it in the product's skill directory. If agent isolation protects that directory, use an unprotected one such as `.agents/skills/` instead of weakening the protection. Name the command in the "Completion" section of `AGENTS.md`, so it is known without loading the skill, and record the source and approval in `PRODUCT.md`. A change to a covered journey updates the skill in the same pull request.
+
 ## AI output quality
 
 For a change that generates, classifies, retrieves, or acts on AI output, verify both the integration and whether the output serves the user's task. A successful API call or well-formed response alone does not establish useful or correct behavior.
@@ -60,6 +73,16 @@ Keep the evidence in the existing issue or pull request. Do not invent a univers
 Before stating that work is complete, fixed, passing, or ready to release — and before committing or opening a pull request — identify the check that would support that specific claim and run it fresh. Read its complete result, including failures, warnings, exit status, and coverage limits. A previous run, a clean-looking diff, or an agent report is not evidence for the current state.
 
 When automated verification is not credible for the risk, record the focused manual evidence instead: what was exercised, the environment or device, the observed result, and what remains unverified. State the actual status and limits when the evidence does not support a completion claim.
+
+## Prove the fact the change depends on
+
+Use this when a change can break something outside the diff: a shared function, a data shape, a library call, or an assumption about when things run. A small diff can carry this risk too. A convincing explanation is not evidence.
+
+1. Name the one or two facts that make the change safe, for example "this call only removes entries that have already expired".
+2. Look where a symbol search stops: stored data, API responses, feature flags, other readers of the same format, the source of the pinned library version, and the order in which things run.
+3. Prove each fact by running the real code in a script, a test, or the product. When that is not feasible, give the strongest evidence reached, such as a cited source line or the failure traced step by step, and mark the fact as unproven.
+
+Add the facts with their evidence to the verification record. List the risks you confirmed separately from those you checked and cleared.
 
 ## Separate verification for high risk
 
@@ -108,6 +131,8 @@ When test-first is appropriate:
 4. Run the proportionate regression and manual checks that the test cannot replace.
 
 Expected values in a test come from an independent source: the issue's examples, a worked example, or a known-good literal. A test that recomputes the expected value the way the code does is tautological: it passes by construction and protects nothing.
+
+Assert what users of the code can observe: return values, errors, stored state, and effects on outside systems. A test must fail when that behavior breaks and keep passing when only the internals change.
 
 Treat a passing test as evidence, not as proof that the whole product change is ready. Keep the acceptance criteria, test evidence, and remaining limits visible in the issue or pull request.
 

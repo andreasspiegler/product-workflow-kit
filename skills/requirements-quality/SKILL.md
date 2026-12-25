@@ -37,6 +37,8 @@ Turn each material gap into a focused question, a measurable constraint, or an e
 
 When a person must decide, ask in rounds rather than one question at a time. A round holds every open decision whose prerequisites are already settled. Number each question, give your recommended answer with a one-line reason, and word it so that "yes" accepts the recommendation. A question that depends on an answer from the same round waits for the next round. Find facts yourself from the code, the product context, and available tools; only decisions go to the person. Stop when nothing material is silently assumed, and confirm the shared understanding before acting on it.
 
+Some questions about rules, states, or sequences cannot be answered by talking, because the awkward cases only show when someone tries them. Offer a throwaway prototype instead of another round: one self-contained HTML file that opens without a server, states the question it answers, and shows the current state in domain language, with a button for each action and a few guided scenarios that include an edge case and an attempt that should be refused. Keep the logic separate from the page, use invented data only, and do not ship the page. Record the answer in the issue. [`prototype/LOGIC.md`](https://github.com/mattpocock/skills/blob/688f28b1fffc493a91d0d92f4a41ec1a8a853194/skills/engineering/prototype/LOGIC.md) is a pinned reference for the format. Questions about how something should look belong to `product-design`.
+
 ## Slice work that is too big
 
 When a requirement is too big for one focused session, or bundles several behaviors that could ship separately, split it into slices before refining each:
@@ -46,13 +48,14 @@ When a requirement is too big for one focused session, or bundles several behavi
 - Put enabling refactors first, so the later slices become simple: make the change easy, then make the easy change.
 - Give each slice its **blocking edges**: the slices that must be finished before it can start. A slice without blockers can start at once.
 - For a wide mechanical change across many call sites (renaming a field, retyping a shared value), use expand–contract instead: add the new form beside the old, migrate callers in batches, then remove the old form.
+- Slice only what you can already state precisely. Keep the rest in the original issue under **Not yet specified**, as loosely as you know it, and slice it once an earlier answer makes it precise.
 - Describe behavior and contracts, not file paths or line numbers; they go stale while a slice waits.
 
 Present the slices as a numbered list with title, blockers, and what each delivers, and ask whether the granularity and the edges are right. With approval, create them on GitHub as sub-issues of the original issue, in dependency order, with native "blocked by" links.
 
 ## Keep the domain language
 
-Read `GLOSSARY.md` in the product root when it exists. When a term in the issue or conversation conflicts with it, or a term is vague or overloaded ("account": customer or user?), say so immediately and propose the canonical term. When a product-specific term is settled, propose adding it to `GLOSSARY.md`, creating the file with its first term:
+Read `GLOSSARY.md` in the product root when it exists. When a term in the issue or conversation conflicts with it, or a term is vague or overloaded ("account": customer or user?), say so immediately and propose the canonical term. When a generic word such as action, event, status, or type would mean two things in the same context, qualify it with the concept that owns it: "Message Action", not "Action". When a product-specific term is settled, propose adding it to `GLOSSARY.md`, creating the file with its first term:
 
 ```markdown
 **Order**:

@@ -44,7 +44,17 @@ Keep the diff scoped to the need. Match the surrounding style and do not reforma
 
 When a test, build, integration, performance check, or product behavior fails unexpectedly, investigate before proposing a fix. Start with the exact failure, a reproducible path where feasible, relevant recent changes, and the data or state at the boundary where the behavior diverges. Compare it with a working product pattern when one exists.
 
-State one concrete root-cause hypothesis and test it with the smallest useful change or observation. Do not stack speculative fixes or bundle unrelated refactoring while the cause is unknown. If three evidence-backed attempts fail, stop and summarize what is known; discuss whether the architecture, contract, or initial assumption needs to change before attempting a fourth fix.
+Test one concrete root-cause hypothesis at a time with the smallest useful change or observation. Do not stack speculative fixes or bundle unrelated refactoring while the cause is unknown. If three evidence-backed attempts fail, stop and summarize what is known; discuss whether the architecture, contract, or initial assumption needs to change before attempting a fourth fix.
+
+When the cause is not evident from the failure itself, or a first fix did not hold, work in this order:
+
+1. **Get one command that fails on the reported symptom**, and run it before building a theory: a test, a request, a script, or a browser check that asserts what the person saw, not merely that nothing crashed. Make it fast and repeatable. For an intermittent failure, raise the reproduction rate with repetition, load, or narrower timing until a run tells you something.
+2. **Shrink it** to the smallest scenario that still fails, removing one input, step, or setting at a time.
+3. **Rank two or three hypotheses**, each with a prediction that could prove it wrong, then test them one at a time, changing one thing per test. A single idea anchors the search on the first plausible cause.
+4. **Write the regression test where the bug really occurs**, at a level that reproduces the pattern that triggered it. If no such place exists, report that as a finding instead of adding a test that could not have caught the bug.
+5. **Clean up**: tag temporary log lines with one unique prefix, search for it, and remove every hit. Rerun the original command, and name the confirmed cause in the commit or pull request.
+
+If you cannot build such a command, say so, list what you tried, and ask for access to the failing environment or a captured log or recording. Redact secrets and personal data from every output you show.
 
 ## 2. Triage before planning
 

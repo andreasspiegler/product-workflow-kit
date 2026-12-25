@@ -38,7 +38,7 @@ Look for these, each with the signal that points to it:
 | **Tool economy** | An agent made slow or expensive tool calls that a narrower command or script would avoid. | Document or add the narrower path. |
 | **Product context** | Work stalled on something `PRODUCT.md`, `DESIGN.md`, or `docs/decisions/` should have answered. | Propose the missing context for the owner to decide. |
 
-Classify every rule-shaped finding first. A **mechanical** problem (a banned API, an import shape, a naming or file-location rule, a fixed syntactic pattern) gets a deterministic check; do not write a rule an automated check could enforce. Keep `CODING_STANDARDS.md` for **judgement calls** that need a reader. Standards belong to review: the implementing agent carries the most context, the reviewer the least, so the reviewer enforces them.
+Classify every rule-shaped finding first. A **mechanical** problem (a banned API, an import shape, a naming or file-location rule, a fixed syntactic pattern) gets a deterministic check; do not write a rule an automated check could enforce. Before proposing the check as done, show that it fails on the real mistake that prompted it. Keep `CODING_STANDARDS.md` for **judgement calls** that need a reader. Standards belong to review: the implementing agent carries the most context, the reviewer the least, so the reviewer enforces them.
 
 ## 3. Keep only what the evidence carries
 

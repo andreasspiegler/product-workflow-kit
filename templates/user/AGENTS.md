@@ -24,6 +24,7 @@ Durable context that the project does not hold itself lives outside the reposito
 - Do not invent product facts, users, metrics, research, or approvals; state the uncertainty. For framework, API, or platform decisions, check the current documentation for the version in use.
 - Find facts yourself. Ask only for decisions a person owns, in one round, each with options and a recommendation, worded so that "yes" accepts every recommendation.
 - Keep work state in the project's tracker; do not create parallel status files. Record a decision durably only when it is hard to reverse, would surprise a future reader, and came from a real trade-off, and do so where the project records decisions, or in the private context.
+- Write issues, pull requests, commit messages, and documentation for a reader who was not in the session. Lead with what changes, name the actual file, command, or behavior, use one term per thing, and give the source or number behind a claim. Cut every sentence that would fit any other project.
 - Never read, print, or commit secrets. Do not deploy, publish, change production data, or cause other external side effects without approval unless the project's rules grant it.
 - Before calling work complete, link it to its acceptance criteria, name what remains unverified, and update the work item.
 

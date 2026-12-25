@@ -41,6 +41,7 @@ Do not create parallel status files, phase handoffs, or decision logs for the sa
 - Keep changes surgical: every changed line should trace to the current work item. Report unrelated cleanup instead of bundling it.
 - Define how the result will be verified before implementation. For shipped changes, also state the outcome signal and measurement window when relevant.
 - Act within the decision rights in `PRODUCT.md` without asking: decide, do it, and report what you decided in the pull request or work item. Find facts yourself instead of asking for them. Outside those rights, do not deploy, publish, change production data, or make other external side effects without explicit approval.
+- Write issues, pull requests, commit messages, and documentation for a reader who was not in the session. Lead with what changes, name the actual file, command, or behavior, use one term per thing, and give the source or number behind a claim. Cut every sentence that would fit any other project. Interface copy follows `DESIGN.md` instead.
 - Workflow files are internal and never ship with the product: `AGENTS.md`, `CLAUDE.md`, `PRODUCT.md`, `DESIGN.md`, `docs/`, and runtime directories such as `.claude/`, `.agents/`, and `.opencode/`. When setting up or changing a deployment, exclude them from the deployed artifact. If the web root is the repository root, also block them at the web server. Check the exclude syntax of the deploy tool rather than assuming glob semantics.
 
 ## Human gates
@@ -61,4 +62,4 @@ Keep interruptions few and worth answering:
 
 ## Completion
 
-Before declaring work complete, link the implementation to its acceptance criteria, run the proportionate checks, record remaining known risks, and update the work item. For a launch, schedule or describe the post-launch outcome check; deployment alone is not product completion.
+Before declaring work complete, link the implementation to its acceptance criteria, run the proportionate checks, record remaining known risks, and update the work item. Report a check as passed only if it ran in this session and ended with exit code 0. A check that could not run (missing server, missing runtime) is reported as not run, with the reason, never as passed. List passed, failed, and not-run checks separately. For a launch, schedule or describe the post-launch outcome check; deployment alone is not product completion.

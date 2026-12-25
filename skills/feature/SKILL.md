@@ -87,6 +87,13 @@ When an intentional simplification has a known ceiling, record that ceiling and 
 
 For an explicit complexity review, use `ponytail-review` on the current diff only when it has been deliberately installed project-locally from a reviewed, pinned source. For a one-off whole-repository simplification audit, use `ponytail-audit` on the same basis. They complement — never replace — correctness, accessibility, security, and product review.
 
+When someone asks for an architecture check, use [`improve-codebase-architecture`](https://github.com/mattpocock/skills/blob/688f28b1fffc493a91d0d92f4a41ec1a8a853194/skills/engineering/improve-codebase-architecture/SKILL.md) with its vocabulary from [`codebase-design`](https://github.com/mattpocock/skills/blob/688f28b1fffc493a91d0d92f4a41ec1a8a853194/skills/engineering/codebase-design/SKILL.md) as a pinned reference; neither needs to be installed. Run it only on request, since a small codebase rarely repays it. Within the kit it ends with a report:
+
+- Start where the commit history shows frequent change, and leave stable code alone. Do not reopen decisions in `docs/decisions/`.
+- For each candidate, name the files, the problem, the change, and what becomes easier to test. Say what should stay as it is.
+- Reproduce a suspected bug before reporting it, and list bugs separately from refactoring candidates.
+- Keep the report out of the repository, load no remote scripts, and change no code. The person picks a candidate, which then becomes an issue.
+
 ## 4. Verify, release, learn
 
 Before completion, verify the relevant acceptance criteria, regression risks, and accessibility or operational risks. Summarize what was checked and what remains uncertain in the pull request.

@@ -47,7 +47,7 @@ An interactive CLI run is evidence for that run, not a durable regression test. 
 
 ## Optional product verification skill
 
-When sessions keep rediscovering how to start and drive the product, or checks are reported as passed although the server or runtime was missing, a small product-local verification skill can fix that. It is in a pilot: use it when a person asks for it, and do not offer it proactively yet.
+When sessions keep rediscovering how to start and drive the product, or checks are reported as passed although the server or runtime was missing, offer a small product-local verification skill and state its intended gain. Create it only with approval. Skip the offer when existing tests or a documented command already cover the main journeys.
 
 The procedure comes from [`create-verification-skill`](https://github.com/cursor/plugins/blob/3f7f415a493a0d5d42c8a178469f0146e8e7f6a1/pstack/skills/create-verification-skill/SKILL.md) in pstack. Read that pinned version as a reference; the product keeps only the result, not pstack. The result should:
 

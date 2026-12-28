@@ -26,6 +26,16 @@ If `PRODUCT.md` has no "Agent isolation" record, ask once whether the product sh
 
 If `PRODUCT.md` has no "Operating mode" record, ask once in the same way, using the modes in the `kickoff` skill's "Choose the operating mode". If it has no "Decision rights" record, propose the defaults from the kit's `templates/product/PRODUCT.md` plus the product-specific items that must always wait for a person, and record the answer. An interactive session acts within these decision rights in both modes: it decides, acts, and reports, and asks only for what is reserved for a person, in one round with recommendations. To hand a well-specified issue to the factory instead, make its acceptance criteria verifiable by automated tests and, with approval, label it `factory:ready`; the headless run then uses the `factory-run` skill, not this one.
 
+### Pick up older work
+
+Before continuing a branch, pull request, or issue that has been waiting while the default branch moved on, check whether it is still needed. A clean rebase does not prove that the change still belongs. Fetch the default branch and look at what changed there since the work diverged: is the problem already solved, was the affected code removed or replaced, or would the change now create a second way to do the same thing? Then choose one:
+
+- **Update:** the goal and the approach still fit. Bring the branch up to date, compare the result with the original intent, and run the checks again.
+- **Rework:** the goal still holds, but the approach no longer fits. Describe the smallest rewrite before building it.
+- **Close:** the work is obsolete. Name the evidence and propose closing it; closing is the person's decision unless the decision rights cover it.
+
+Begin the report with the choice and its reason, then what is done, what is missing, and the next step.
+
 ## Prefer the smallest correct change
 
 Once the affected flow is understood, choose the first option that fully resolves the need:

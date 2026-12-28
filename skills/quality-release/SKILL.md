@@ -39,6 +39,8 @@ Use automated tests where they protect repeatable behavior. Add focused manual c
 
 For nontrivial deterministic logic, leave the smallest runnable proof that would fail if the behavior regressed. Keep that proof proportionate to the risk; it can be a focused test, a reproducible command, or another executable check with a clear expected result.
 
+Proving that a change works and keeping a test are two decisions. Keep a test when it would catch a realistic regression that the existing checks miss. That always includes the regression test for a real bug and the acceptance tests in factory mode. Otherwise run the proof once, remove the temporary script or test, and show its result in the pull request with the line `Tests kept: none` and the reason.
+
 ## Optional browser verification
 
 For a web interaction that needs browser evidence, consider [Playwright CLI](https://github.com/microsoft/playwright-cli) when available browser tools do not cover the check or a repeatable browser workflow would reduce meaningful risk. Keep the scope tied to an acceptance criterion; a minor copy change does not automatically need browser automation.
@@ -118,6 +120,22 @@ Review a change on two separate axes and report them separately, so a pass on on
 - **Standards:** does the change follow `CODING_STANDARDS.md` and the existing conventions? Cite the rule for each violation. Common code smells (unclear names, duplicated logic, speculative generality, scattered edits for one change) are judgement calls, never hard violations, and a documented product rule overrides them. Skip what tooling already enforces.
 
 When the same mechanical problem keeps coming back, propose an automated check (a lint rule, a test, a CI job) rather than another written rule; keep `CODING_STANDARDS.md` for judgement calls. The review stage, not the implementation, is where standards are enforced.
+
+## Bring a review to an end
+
+This applies to reviews outside the factory, which has its own limit on rework rounds. Run the checks and fix known issues first, so the review looks for what is still unknown.
+
+1. **Check each finding against the code** before changing anything, including its severity. A finding from a reviewer, a bot, or another model is a claim, not a fact.
+2. **Answer every finding.** Fix a real problem with the smallest change and prove the fix. Dispute a wrong one with evidence: a file and line, a test, or an output. Decline a minor or out-of-scope one in a sentence, and report it as a follow-up if it is worth keeping.
+3. **Run another round only** when a material finding was open or behavior changed since the last review. Give the reviewer the original brief, what was fixed or disputed, and the diff since then; the round covers only the open findings and the changed code.
+4. **Stop after three rounds.** If a material finding is still open, summarize both positions in a few lines and let the person decide. Reaching the limit is not an approval.
+5. **Stop earlier when the review makes the pull request noticeably larger.** Ask before adding helpers, options, or tests that the original change did not need.
+
+### Offer a second model
+
+A model from another provider can notice what the model that wrote the change overlooks. Remind the person of this option, once per pull request, when the change is high-risk as defined above, when reviewer and author still disagree after a round, or when the same model wrote and reviewed a consequential change. Name an available model, what it should look at, and that the code goes to its provider.
+
+Start it only when the person agrees or asks for it. One reviewer is enough; ask for findings, not for a score. It complements the separate verification for high risk and does not replace it.
 
 ## Use test-first selectively
 
